@@ -1,0 +1,23 @@
+#ifndef GAME_STATE_HPP
+#define GAME_STATE_HPP
+
+#include <array>
+
+struct GameState {
+    static constexpr int BOARD_SIZE = 8;
+    static constexpr int FLAT_SIZE = BOARD_SIZE * BOARD_SIZE;
+
+    std::array<std::array<int, BOARD_SIZE>, BOARD_SIZE> board{};
+    int turn_a = 1;
+    int turn_b = 0;
+    int move_count = 0;
+
+    GameState();
+    void resetBoard();
+    static int flattenIndex(int row, int col);
+    void toFlatArray(std::array<int, FLAT_SIZE>& flatArray) const;
+    void printBoard() const;
+    void printFlatArray(const std::array<int, FLAT_SIZE>& flatArray) const;
+};
+
+#endif // GAME_STATE_HPP
