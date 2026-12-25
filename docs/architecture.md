@@ -12,6 +12,17 @@ This document outlines a two-GPU turn-based game architecture using a **focused-
   - `0`: Empty square
   - Positive integers (`1`..`6`): White / Player A pieces (e.g., `4` = White Rook)
   - Negative integers (`-1`..`-6`): Black / Player B pieces (e.g., `-4` = Black Rook)
+
+| Piece | White / Player A Value | Black / Player B Value | Base Heuristic Weight |
+| :--- | :---: | :---: | :---: |
+| Empty | `0` | `0` | `0` |
+| Pawn | `1` | `-1` | `10` |
+| Knight | `2` | `-2` | `30` |
+| Bishop | `3` | `-3` | `30` |
+| Rook | `4` | `-4` | `50` |
+| Queen | `5` | `-5` | `90` |
+| King | `6` | `-6` | `900` |
+
 - **Row Direction Convention:**
   - White starts on the top rows (`row = 0` and `row = 1`) and advances toward **increasing rows**.
   - Black starts on the bottom rows (`row = max_row - 1` and `row = max_row - 2`) and advances toward **decreasing rows**.
@@ -33,3 +44,23 @@ To prevent race conditions or reading half-written state files—and to support 
 1. Active competitor reads the current board state and evaluates candidate moves on its GPU.
 2. It writes the **updated board state** and flips the `0`/`1` turn flags, then **closes** the state file completely.
 3. Only *after* the state file is closed does it remove its own lock (`turn_a.lock` / `turn_b.lock`) and create the opponent's lock file to signal that the next turn is ready.
+
+## 6. Heuristic Scoring & Move Evaluation Details
+To keep the design focused and concrete without implementing full tournament chess rules:
+- **Piece Material Weights (Base Values):**
+  - Pawn (`±1`): `10`
+  - Knight (`±2`): `30`
+  - Bishop (`±3`): `30`
+  - Rook (`±4`): `50`
+  - Queen (`±5`): `90`
+  - King (`±6`): `900`
+- **Differentiated GPU Evaluation Functions:**
+  - **Competitor A (Aggressive / Material-First):** Scores candidate moves primarily by immediate material capture gain plus a forward-progress bonus (advancing toward higher row indices).
+  - **Competitor B (Positional / Safety-First):** Scores candidate moves by balancing material value with center-square control (rows `3..4`, cols `3..4`) and penalizing moves that leave high-value pieces exposed.
+- **Parallel Reduction Step:**
+  - After each thread/block scores its assigned candidate move, a parallel reduction (or host-side max scan for small candidate counts) selects the move with the highest score and breaks ties deterministically.
+
+## 7. Anticipated Bottlenecks, Trade-Offs & Scope Boundaries
+- **Scoped-Out Rules:** Special rules such as castling, en passant, pawn promotion, threefold repetition, and deep multi-ply alpha-beta search are intentionally out of scope so the design stays focused on GPU parallelism and turn coordination.
+- **Warp Divergence Risk:** Evaluating different piece types (e.g., sliding rooks/bishops vs. jumping knights) within the same warp introduces conditional branches; grouping candidate moves by piece type or using uniform candidate representations helps minimize divergence.
+- **Coordination & Transfer Latency:** File I/O and lock-file polling (`turn_a.lock` / `turn_b.lock`) add orders of magnitude more latency than GPU arithmetic—an acceptable trade-off for a two-process / single-GPU demonstration harness, whereas a production multi-GPU engine would use direct device-to-device transfers (NVLink/PCIe) or shared memory IPC.
