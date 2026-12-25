@@ -11,10 +11,15 @@ struct CANDIDATE_MOVE {
     int score = 0;
 };
 
+void evaluateMovesCPU(
+    const std::array<int, GameState::FLAT_SIZE>& flatBoard,
+    std::vector<CANDIDATE_MOVE>& candidateMoves
+);
+
 void evaluateMovesGPU(
     const std::array<int, GameState::FLAT_SIZE>& flatBoard,
-    std::vector<CANDIDATE_MOVE>& candidateMoves,
-    int threadsPerBlock = 256
+    std::vector<CANDIDATE_MOVE>& moves,
+    int threads_per_block = 256
 );
 
 #endif // MOVE_EVAL_HPP

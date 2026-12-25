@@ -14,10 +14,12 @@ struct GameState {
 
     GameState();
     void resetBoard();
-    static int flattenIndex(int row, int col);
-    void toFlatArray(std::array<int, FLAT_SIZE>& flatArray) const;
+    static constexpr int flattenIndex(int row, int col) {
+        return row * BOARD_SIZE + col;
+    }
+    void toFlatArray(std::array<int, FLAT_SIZE>& flat_board) const;
     void printBoard() const;
-    void printFlatArray(const std::array<int, FLAT_SIZE>& flatArray) const;
+    void printFlatArray(const std::array<int, FLAT_SIZE>& flat_board) const;
 };
 
 #endif // GAME_STATE_HPP
