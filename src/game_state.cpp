@@ -55,3 +55,14 @@ void GameState::printFlatArray(const std::array<int, FLAT_SIZE>& flat_board) con
         }
     }
 }
+
+void GameState::parseBoard(std::istream& in) {
+    for (int row = 0; row < BOARD_SIZE; ++row) {
+        for (int col = 0; col < BOARD_SIZE; ++col) {
+            if (!(in >> board[row][col])) {
+                std::cerr << "Error: Failed to read board value at (" << row << ", " << col << ")\n";
+                return;
+            } 
+        }
+    }
+}

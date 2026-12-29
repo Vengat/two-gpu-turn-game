@@ -46,6 +46,11 @@ bool runTurnCycle(
         return false;
     }
     // Optional: parse board/turn/moves from in_state into game_state & candidate_moves
+    // Example:
+    // game_state.parseBoard(in_state);
+    // candidate_moves = parseCandidateMoves(in_state);
+    // in_state.close();
+    
 
     // 3. Flatten 8x8 board into 64-element array for CPU/GPU scoring
     std::array<int, GameState::FLAT_SIZE> flatBoard{};

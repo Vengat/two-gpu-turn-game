@@ -2,6 +2,7 @@
 #define GAME_STATE_HPP
 
 #include <array>
+#include <istream>
 
 struct GameState {
     static constexpr int BOARD_SIZE = 8;
@@ -20,6 +21,7 @@ struct GameState {
     void toFlatArray(std::array<int, FLAT_SIZE>& flat_board) const;
     void printBoard() const;
     void printFlatArray(const std::array<int, FLAT_SIZE>& flat_board) const;
+    void parseBoard(std::istream& in);
 };
 
 #endif // GAME_STATE_HPP
