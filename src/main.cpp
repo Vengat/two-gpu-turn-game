@@ -2,6 +2,7 @@
 #include "move_eval.hpp"
 #include "turn_coordinator.hpp"
 #include "turn_handoff.hpp"
+#include "ping_pong_harness.hpp"
 
 #include <array>
 #include <filesystem>
@@ -107,6 +108,11 @@ int main() {
                   << " score=" << move.score << '\n';
     }
 
+    // Inside main():
+    int rc = ping_pong_harness::runPingPongTest(4);
+    if (rc != 0) {
+        return rc;
+    }
     return 0;
 #endif
 }
